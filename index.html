@@ -823,7 +823,7 @@
         const v = sl.value / 100;
         document.getElementById("g60").setAttribute("opacity", 1 - v);
         document.querySelector("#cm #g26").setAttribute("opacity", v);
-        yr.textContent = v >= 1 ? "2020s" : 1960 + Math.round(v * 66);
+        yr.textContent = 1960 + Math.round(v * 66);
       };
       setL("ru");
       if (FORM_URL) {
