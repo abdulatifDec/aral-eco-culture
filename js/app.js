@@ -19,6 +19,7 @@
   var filter = "all";
   var map = null, markers = {}, shoreLayer = null, routeLayer = null;
   var ICON = { museum: "🏛️", history: "🏺", stop: "🛣️", nature: "🌿" };
+  var OP = {}; (D.OPERATORS || []).forEach(function (o) { OP[o.id] = o; });
 
   function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || k; }
   function nm(p) { return p.name[lang] || p.name.en; }
@@ -96,6 +97,31 @@
       var icon = L.divIcon({ className: "", html: "<div class='pin" + (plan.indexOf(p.id) > -1 ? " in" : "") + "'><span>" + ICON[p.cat] + "</span></div>", iconSize: [34, 34], iconAnchor: [17, 38], popupAnchor: [0, -36] });
       markers[p.id] = L.marker([p.lat, p.lng], { icon: icon, title: nm(p), keyboard: true }).addTo(map).bindPopup(popupHtml(p), { maxWidth: 280 });
     });
+    if (filter === "all" || filter === "agency") (D.OPERATORS || []).forEach(function (o) {
+      var icon = L.divIcon({ className: "", html: "<div class='pin ag'><span>🧭</span></div>", iconSize: [34, 34], iconAnchor: [17, 38], popupAnchor: [0, -36] });
+      markers["op:" + o.id] = L.marker([o.lat, o.lng], { icon: icon, title: o.name, keyboard: true }).addTo(map).bindPopup(opPopup(o), { maxWidth: 300 });
+    });
+  }
+  function gmq(o) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(o.address); }
+  function phoneLinks(o) { return (o.phones || []).map(function (p) { return "<a href='tel:" + esc(p.replace(/[^+\d]/g, "")) + "'>" + esc(p) + "</a>"; }).join(" · "); }
+  function opPopup(o) {
+    return "<b>" + esc(o.name) + "</b><br>" + esc(o.address) + "<br>" + phoneLinks(o) + "<br><small>" + esc(t("opApprox")) + "</small>" +
+      "<div class='pop-actions'><a class='alt' href='" + gmq(o) + "' target='_blank' rel='noopener'>" + esc(t("bGm")) + "</a></div>";
+  }
+  function resetView() {
+    if (!map) return;
+    if (filter === "agency") {
+      var pts = (D.OPERATORS || []).map(function (o) { return [o.lat, o.lng]; });
+      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 12 });
+    } else map.setView(C.START, C.ZOOM);
+  }
+  function focusOp(id) {
+    var o = OP[id]; if (!o) return;
+    document.getElementById("map").scrollIntoView();
+    if (!map) return;
+    if (filter !== "all" && filter !== "agency") { filter = "all"; renderChips(); buildMarkers(); }
+    map.setView([o.lat, o.lng], 12);
+    if (markers["op:" + id]) markers["op:" + id].openPopup();
   }
   function initMap() {
     if (typeof L === "undefined") { $("#leaflet").hidden = true; $("#mapFail").hidden = false; $("#itinMap").setAttribute("data-nomap", "1"); return; }
@@ -119,9 +145,9 @@
 
   /* ---------- chips / places / operators ---------- */
   function renderChips() {
-    var items = [["all", "fAll"], ["museum", "cMuseum"], ["history", "cHistory"], ["stop", "cStop"]];
+    var items = [["all", "fAll"], ["museum", "cMuseum"], ["history", "cHistory"], ["stop", "cStop"], ["agency", "cAgency"]];
     $("#chips").innerHTML = items.map(function (i) { return "<button type='button' class='chip" + (filter === i[0] ? " on" : "") + "' data-f='" + i[0] + "'>" + esc(t(i[1])) + "</button>"; }).join("");
-    $$(".chip").forEach(function (b) { b.onclick = function () { filter = b.getAttribute("data-f"); renderChips(); buildMarkers(); }; });
+    $$(".chip").forEach(function (b) { b.onclick = function () { filter = b.getAttribute("data-f"); renderChips(); buildMarkers(); resetView(); }; });
   }
   function renderPlaces() {
     $("#places").innerHTML = D.ORDER.map(function (id) {
@@ -140,12 +166,13 @@
     var ops = D.OPERATORS || [];
     if (!ops.length) { $("#opsList").innerHTML = "<article class='place'><p>" + esc(t("opsEmpty")) + "</p></article>"; return; }
     $("#opsList").innerHTML = ops.map(function (o) {
-      var note = o.note ? (o.note[lang] || o.note.en || "") : "";
-      return "<article class='place'><h4>🧭 " + esc(o.name) + "</h4><p>" + esc(note) + (o.langs ? " · " + esc(o.langs.join("/").toUpperCase()) : "") + "</p><div class='acts'>" +
-        (o.phone ? "<a class='btn small' href='tel:" + esc(o.phone.replace(/[^+\d]/g, "")) + "'>" + esc(t("call")) + "</a>" : "") +
-        (o.telegram ? "<a class='btn small ghost' href='" + esc(o.telegram) + "' target='_blank' rel='noopener'>Telegram</a>" : "") +
+      return "<article class='place'><h4>🧭 " + esc(o.name) + "</h4><p>" + esc(o.note[lang] || o.note.en) + "</p><p>📍 " + esc(o.address) + "</p><p>📞 " + phoneLinks(o) + "</p><div class='acts'>" +
+        "<button type='button' class='btn small' data-opplan='" + o.id + "'>" + esc(t("inPlanner")) + "</button>" +
+        "<button type='button' class='btn small ghost' data-opshow='" + o.id + "'>" + esc(t("onMap")) + "</button>" +
         (o.url ? "<a class='btn small ghost' href='" + esc(o.url) + "' target='_blank' rel='noopener'>" + esc(t("site")) + "</a>" : "") + "</div></article>";
     }).join("");
+    $$("#opsList [data-opshow]").forEach(function (b) { b.onclick = function () { focusOp(b.getAttribute("data-opshow")); }; });
+    $$("#opsList [data-opplan]").forEach(function (b) { b.onclick = function () { $("#trip").value = "op:" + b.getAttribute("data-opplan"); renderItin(); document.getElementById("planner").scrollIntoView(); }; });
   }
 
   /* ---------- planner ---------- */
@@ -168,8 +195,36 @@
     });
     return { rows: rows, km: km, drive: drive, start: startT, end: tm };
   }
+  function renderTripOptions() {
+    var sel = $("#trip"), cur = sel.value;
+    $$("option[data-op]", sel).forEach(function (o) { o.remove(); });
+    (D.OPERATORS || []).forEach(function (o) {
+      var op = document.createElement("option"); op.value = "op:" + o.id; op.setAttribute("data-op", "1");
+      op.textContent = "🧭 " + o.name.replace(/ \(.*\)$/, "") + " — " + t("opLbl").toLowerCase();
+      sel.appendChild(op);
+    });
+    if ($$("option", sel).some(function (o) { return o.value === cur; })) sel.value = cur;
+  }
+  function renderAgency(id) {
+    var o = OP[id], box = $("#agency"); if (!o) { box.innerHTML = ""; return; }
+    var li = "";
+    if (o.phones && o.phones.length) li += "<li>📞 <b>" + esc(t("phoneL")) + ":</b> " + phoneLinks(o) + "</li>";
+    if (o.email) li += "<li>✉️ <b>" + esc(t("emailL")) + ":</b> <a href='mailto:" + esc(o.email) + "'>" + esc(o.email) + "</a></li>";
+    li += o.url ? "<li>🌐 <b>" + esc(t("webL")) + ":</b> <a href='" + esc(o.url) + "' target='_blank' rel='noopener'>" + esc(o.url.replace(/^https?:\/\//, "")) + "</a></li>" : "<li>🌐 " + esc(t("noWeb")) + "</li>";
+    (o.social || []).forEach(function (x) { li += "<li>🔗 <a href='" + esc(x.u) + "' target='_blank' rel='noopener'>" + esc(x.n) + "</a></li>"; });
+    box.innerHTML = "<div class='agency'><h3>🧭 " + esc(o.name) + "</h3><p class='meta'>" + esc(o.city[lang] || o.city.en) + "</p>" +
+      "<p>" + esc(o.note[lang] || o.note.en) + "</p>" +
+      "<p><b>📍 " + esc(t("addr")) + ":</b> " + esc(o.address) + "</p>" +
+      "<div class='acts'><button type='button' class='btn small' data-opmap='" + o.id + "'>" + esc(t("onMap")) + "</button><a class='btn small ghost' href='" + gmq(o) + "' target='_blank' rel='noopener'>" + esc(t("bGm")) + "</a></div>" +
+      "<h4>" + esc(t("contactsT")) + "</h4><ul>" + li + "</ul><p class='note'>" + esc(o.verify[lang] || o.verify.en) + " " + esc(t("verifyOp")) + "</p>" +
+      "<div class='sol'>" + t("agencyPlan") + "</div><h4>" + esc(t("askT")) + "</h4><ul>" + t("askList") + "</ul>" + "</div>";
+    $("[data-opmap]", box).onclick = function () { focusOp(o.id); };
+  }
   function renderItin() {
     var trip = $("#trip").value, start = $("#start").value || "08:00", speed = +$("#speed").value || 65;
+    var isOp = trip.indexOf("op:") === 0;
+    $("#lblStart").hidden = $("#lblSpeed").hidden = isOp; $("#itinWrap").hidden = isOp; $("#agency").hidden = !isOp;
+    if (isOp) { renderAgency(trip.slice(3)); return; }
     var box = $("#itin"), mp = $("#myplan"), btn = $("#itinMap");
     mp.hidden = trip !== "custom";
     var days;
@@ -222,13 +277,13 @@
   }
 
   /* ---------- language ---------- */
-  function render() { applyStatic(); renderChips(); renderPlaces(); renderOps(); buildMarkers(); renderItin(); }
+  function render() { applyStatic(); renderTripOptions(); renderChips(); renderPlaces(); renderOps(); buildMarkers(); renderItin(); }
   function setLang(l) { if (!T[l]) return; lang = l; LS.set("aec-lang", l); render(); }
 
   /* ---------- init ---------- */
   document.addEventListener("DOMContentLoaded", function () {
     $$(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-l")); }); });
-    $("#trip").addEventListener("change", function () { $("#start").value = { day1: "06:00", day2: "09:00", custom: "08:00" }[this.value]; renderItin(); });
+    $("#trip").addEventListener("change", function () { var d = { day1: "06:00", day2: "09:00", custom: "08:00" }[this.value]; if (d) $("#start").value = d; renderItin(); });
     $("#start").addEventListener("input", renderItin);
     $("#speed").addEventListener("change", renderItin);
     $("#itinMap").addEventListener("click", showRouteOnMap);
