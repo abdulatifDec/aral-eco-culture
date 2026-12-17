@@ -124,13 +124,15 @@
           <option value="day2" data-t="tr2"></option>
           <option value="custom" data-t="trC"></option>
         </select></label>
-      <label><span data-t="startL"></span><input type="time" id="start" value="06:00"></label>
-      <label><span data-t="tspL"></span>
+      <label id="lblStart"><span data-t="startL"></span><input type="time" id="start" value="06:00"></label>
+      <label id="lblSpeed"><span data-t="tspL"></span>
         <select id="speed">
           <option value="65" data-t="ts1"></option>
           <option value="55" data-t="ts2"></option>
         </select></label>
     </div>
+    <div id="agency" hidden></div>
+    <div id="itinWrap">
     <div id="myplan" hidden>
       <h3 data-t="myPlan"></h3>
       <ul class="plan" id="planList"></ul>
@@ -138,6 +140,7 @@
     <div id="itin" aria-live="polite"></div>
     <p><button type="button" class="btn ghost" id="itinMap" data-t="showOnMap" hidden></button></p>
     <p class="note" data-t="estNote"></p>
+    </div>
     <p class="note" data-t="noUnsafe"></p>
   </section>
 
@@ -179,7 +182,7 @@
   </section>
 </main>
 
-<footer class="foot"><p class="note" data-t="footer"></p><p class="note">ARAL ECO-CULTURE ©</p></footer>
+<footer class="foot"><p class="note" data-t="footer"></p><p class="note">Map data © OpenStreetMap contributors · Leaflet</p></footer>
 
 <script src="js/vendor/leaflet.js"></script>
 <script src="js/vendor/qrcode.js"></script>
