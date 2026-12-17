@@ -73,7 +73,28 @@ AEC.PRESETS = {
    { name: "Company name", phone: "+998 ...", telegram: "https://t.me/...", url: "https://...",
      langs: ["uz","ru","en"], note: { ru: "…", uz: "…", en: "…" } } */
 AEC.OPERATORS = [
-  // { name: "Example Tours", phone: "+998 00 000 00 00", telegram: "", url: "", langs: ["ru","en"], note: { ru: "Туры Нукус–Муйнак", uz: "Nukus–Mo‘ynoq turlari", en: "Nukus–Moynaq tours" } }
+  { id: "sun", name: "Sun Travel Group", lat: 41.365, lng: 69.285,   /* map point = district level (approximate) */
+    city: { ru: "Ташкент, Узбекистан", uz: "Toshkent, O‘zbekiston", en: "Tashkent, Uzbekistan" },
+    address: "Abdulla Qodiriy Street 38/7, Yunusabad District, Tashkent, 100017",
+    phones: ["+998 90 903 22 11", "+998 90 910 22 11"], email: "tashkent@suntravel.uz", url: "https://suntravel.uz",
+    social: [{ n: "Instagram", u: "https://www.instagram.com/suntravel.uzb/" }, { n: "Facebook", u: "https://www.facebook.com/suntraveluz/" }],
+    note: { ru: "Туроператор с 2013 года, туры по Центральной Азии. Спросите про маршрут Нукус – Муйнак.",
+            uz: "2013-yildan beri turoperator, Markaziy Osiyo turlari. Nukus – Mo‘ynoq yo‘nalishi haqida so‘rang.",
+            en: "Tour operator since 2013, trips across Central Asia. Ask about the Nukus – Moynaq route." },
+    verify: { ru: "Адрес, телефоны и сайт совпадают с открытыми справочниками (Golden Pages, Yellow Pages Uzbekistan).",
+              uz: "Manzil, telefonlar va sayt ochiq ma’lumotnomalar (Golden Pages, Yellow Pages Uzbekistan) bilan mos.",
+              en: "Address, phones and website match public directories (Golden Pages, Yellow Pages Uzbekistan)." } },
+  { id: "oasis", name: "Oasis International Travel (Tours to Uzbekistan – Oasis Travel Int.)", lat: 41.285, lng: 69.2,
+    city: { ru: "Ташкент, Узбекистан", uz: "Toshkent, O‘zbekiston", en: "Tashkent, Uzbekistan" },
+    address: "Baynalminal Street 52/2, Chilanzar District, Tashkent, 100096",
+    phones: ["+998 93 511 31 11"], email: "", url: "",
+    social: [],
+    note: { ru: "По описанию компании, в программе есть экспедиция к высыхающему Аралу и индивидуальные туры.",
+            uz: "Kompaniya ta’rifiga ko‘ra, dasturda qurib borayotgan Orolga ekspeditsiya va individual turlar bor.",
+            en: "According to the company’s listing, its programme includes an expedition to the shrinking Aral Sea and tailor-made tours." },
+    verify: { ru: "Адрес и телефон указаны в бизнес-каталоге; сайт не подтверждён — уточните по телефону.",
+              uz: "Manzil va telefon biznes katalogida ko‘rsatilgan; sayt tasdiqlanmagan — telefon orqali aniqlang.",
+              en: "Address and phone are listed in a business catalogue; the website is not confirmed — check by phone." } }
 ];
 
 /* ---------- REAL OUTLINES traced from images/aral-map-1960.jpg ([lat, lon]) ---------- */
@@ -85,3 +106,4 @@ AEC.CITIES = [
   { n: "Aralsk", lat: 46.79, lng: 61.66, dx: -6 },
   { n: "Moynaq", lat: 43.7683, lng: 59.0206, dx: 6 }
 ];
+
